@@ -54,13 +54,3 @@ browser ──SSE── server.js
 ## Submission
 
 **Description:** Porchlight lets you check on family in the Seattle area during storms. A Claude agent uses Tavily Search and Extract plus official NWS data to build a status card for one address, covering outages, roads, alerts and shelters. Every sentence is backed by a verbatim quote that the software checks against the source. It keeps monitoring with Tavily, can replay a past storm as it unfolded, and answers questions like "is it safe to drive tonight?".
-
-## 2-minute demo script
-
-1. **0:00 Hook:** "Thursday's atmospheric river cut power to 84,000 Western Washington customers. If your mom lives here and you don't, how do you know she's OK?"
-2. **0:10 Add someone.** Type "Grandma · Sammamish". The agent pill shows it working: NWS, parallel Tavily searches, then reading pages.
-3. **0:30 Trust.** Hover a sentence to show the quote popover ("✓ exact quote"), then click it to open the source with the quote highlighted. Point at the grey "No info" tile: it never guesses.
-4. **0:50 Play the storm.** Step from Tue to Thu noon (red, outages, incidents on the region map) to Fri (recovering), with "Changed:" lines at each step.
-5. **1:20 Ask:** "Is it safe for her to drive to Bellevue tonight?" It answers with a verdict and quoted evidence.
-6. **1:40 Prep 24h:** the NWS forecast becomes a checklist.
-7. **1:50 Close:** "Claude decides what to check, Tavily brings back live sources, and every sentence comes with its receipt."

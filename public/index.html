@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Porchlight</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='14' r='9' fill='%23f2b544'/><rect x='12' y='24' width='8' height='5' rx='1' fill='%23503a22'/></svg>" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header>
+  <div class="brand"><span class="lamp"></span><b>Porchlight</b></div>
+  <div id="timebar"></div>
+  <div class="hdr-right">
+    <span id="mode" class="chip"></span>
+    <button class="hbtn" id="tick" title="Re-run every saved search now; Claude only runs if something is new">Run monitor</button>
+    <button class="hbtn" id="notify">Enable alerts</button>
+  </div>
+</header>
+<div id="banner" class="banner hidden"></div>
+
+<!-- First run: one question, nothing else -->
+<section id="hero" class="hidden">
+  <div class="hero-in">
+    <div class="lamp big"></div>
+    <h1>Who are you worried about?</h1>
+    <p class="lead">Tell us where they live. An AI agent checks live news, utilities and the National Weather Service for that exact address, backs every sentence with a quote from the source, and keeps watching.</p>
+    <form id="hero-form" class="hero-form">
+      <input id="h-name" placeholder="Their name, e.g. Mom" />
+      <input id="h-addr" placeholder="Address or neighborhood, e.g. Ballard, Seattle" required />
+      <select id="h-lang"></select>
+      <button>Check on them</button>
+    </form>
+    <div class="examples">Try <a data-a="Ballard, Seattle WA">Ballard, Seattle</a> · <a data-a="Renton, WA">Renton</a> · <a data-a="Sequim, WA">Sequim</a></div>
+    <div class="how">
+      <div><b>1 · Check</b>Live outages, road closures, weather alerts and shelters near the address.</div>
+      <div><b>2 · Verify</b>Every sentence carries a verbatim quote that we match against the source.</div>
+      <div><b>3 · Watch</b>Re-checks on a schedule and alerts you only when something changes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Main app -->
+<section id="app" class="hidden">
+  <nav id="rail">
+    <div id="members"></div>
+    <button id="add-open" class="add-btn">+ Add someone</button>
+    <form id="add" class="hidden">
+      <input id="f-name" placeholder="Name, e.g. Grandpa" />
+      <input id="f-addr" placeholder="Address or neighborhood" required />
+      <select id="f-lang"></select>
+      <div class="add-row"><button>Add &amp; check</button><button type="button" class="ghost" id="add-cancel">Cancel</button></div>
+    </form>
+  </nav>
+  <main id="main"></main>
+</section>
+
+<!-- Agent activity: small pill, opens a drawer -->
+<button id="agent-pill" class="hidden"><span class="spin"></span><span id="pill-text">Agent log</span></button>
+<aside id="drawer" class="hidden">
+  <div class="dr-head"><b>Agent trace</b><span class="dr-sub">every search, page read and check, live</span><button id="dr-close" class="ghost">✕</button></div>
+  <ol id="trace"></ol>
+</aside>
+
+<div id="toast" class="toast hidden"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

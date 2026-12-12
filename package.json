@@ -1,0 +1,9 @@
+{
+  "name": "porchlight",
+  "version": "1.0.0",
+  "description": "Keep a light on for family far away: live, cited storm status for their home, in their language. Claude + Tavily.",
+  "private": true,
+  "scripts": { "start": "node server.js", "replay": "FIXTURES=1 FAKE_LLM=1 node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

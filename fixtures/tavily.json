@@ -1,0 +1,60 @@
+{
+"recorded_at": "2026-12-12T10:25:00-08:00",
+"note": "Real Tavily search results recorded on Build Day for offline replay.",
+"search": [
+{
+"url": "https://www.nacionale.com/en/articles/pse-power-outage-when-will-power-be-restored-windstorm-december-10-puget-sound",
+"title": "PSE outages: 64,000 still dark Thursday afternoon",
+"published": "2026-12-10T22:22:46Z",
+"content": "Puget Sound Energy has not yet given restoration times for Thursday's windstorm outages, and says a first estimate can take at least 24 hours after the weather passes. More than 64,000 PSE customers were without power as of 2 p.m. PSE's live count is at pse.com/outagemap. Crews cannot safely go up in bucket trucks in strong gusts."
+},
+{
+"url": "https://mynorthwest.com/pacific-northwest-weather/wa-power-outage/4310544",
+"title": "More than 27,000 remain without power across WA after strong winds swept the region",
+"published": "2026-12-10T19:00:37Z",
+"content": "More than 27,000 residents are still without power across Washington Thursday evening, with roughly 10,000 impacted in King County. PSE crews wait for winds to ease before using bucket trucks. Gusts of 35 to 55 MPH; localized power outages possible."
+},
+{
+"url": "https://www.facebook.com/pnwdaily/posts/-todays-front-page-december-11-2026-windstorm-power-outages-clear-ahead-of-casca/122202632192426949",
+"title": "Windstorm Power Outages Clear Ahead of Cascades Snow Storm",
+"published": "2026-12-11T15:57:44Z",
+"content": "Most Puget Sound Energy customers have power back after Thursday's windstorm knocked down trees and lines across Western Washington. A Winter Storm Warning now brings snow and 45 mph wind gusts to the Cascades through Friday night."
+},
+{
+"url": "https://komonews.com/news/local/weather-western-washington-forecast-winter-storm-warning-heavy-rain-wind-advisory-mountain-snow-power-outages-tree-damage",
+"title": "Latest storm leaves 80K+ without power; Hood Canal Bridge reopens after high winds",
+"published": "2026-12-10T13:39:57Z",
+"content": "Downed power pole on 23rd Ave S blocking all traffic between S Walker St & S Hill St (SDOT). SR 161 closed in Graham near E 234th St due to a downed tree. Hood Canal Bridge closed in both directions due to high winds, fully reopened after 11 a.m. Rain expected to lead to standing water and slowdowns on roads."
+},
+{
+"url": "https://sos.city/reports/united-states/power-outage-seattle-atmospheric-river-december-2026",
+"title": "Power Outage Seattle: Storm Outages, Flood Watch, Pass Snow, Dec 2026",
+"published": "2026-12-09T15:07:32Z",
+"content": "Flood Watch: Mason County, 4 am Wed 9 Dec to 4 pm Sat 12 Dec. Winter Storm Watch: Cascades of southern King, up to 12 inches at Snoqualmie Pass. The official flood watch covers Mason County, not Seattle. No High Wind Warning for Seattle or the Puget Sound lowlands."
+},
+{
+"url": "https://www.fox13seattle.com/news/tracking-power-outages-western-wa",
+"title": "Tracking power outages across western WA | FOX 13 Seattle",
+"published": "2026-12-08T20:09:36Z",
+"content": "Rain and gusty winds caused thousands of outages across western Washington. For more information, contact Seattle City Light online or call its customer service line at 206-684-3000."
+},
+{
+"url": "https://nextdoor.com/resources/crime-and-safety/seatac--wa",
+"title": "Highline United Methodist Church severe weather shelter",
+"published": "2026-12-08T16:10:13Z",
+"content": "Severe weather shelter open through at least Saturday, Dec. 12. Doors open at 7 p.m. each night at Highline United Methodist Church, and the shelter runs until 9 a.m. Dinner, overnight snacks, and breakfast are served, and pets are allowed."
+},
+{
+"url": "https://seattlered.com/energy/washington-liheap-heating-assistance-king-pierce-snohomish",
+"title": "LIHEAP heating help open in King, Pierce, Snohomish counties",
+"published": "2026-12-06T13:00:04Z",
+"content": "In King County, Hopelink covers the north and east sides. Seattle residents can apply online with Byrd Barr Place for heating bill help. South King County goes through the Multi-Service Center."
+}
+],
+"late": {
+"url": "https://www.pse.com/en/outage/outage-alerts",
+"title": "PSE storm update: crews restoring final outages in King County",
+"published": "__NOW__",
+"content": "Puget Sound Energy says fewer than 2,000 King County customers remain without power Saturday morning; most remaining outages are expected to be restored by Saturday evening."
+}
+}

@@ -345,3 +345,6 @@ a.sm { font-size: 13px; padding: 6px 12px; }
 .hero-form #h-phone { grid-column: 1 / -1; }
 .callbtn2 { padding: 10px 16px; }
 .steps b { display: block !important; margin: 4px 0 2px; } .steps b::after { content: none; }
+/* busy indicator: small pulsing dot instead of a spinning ring */
+.avatar.busy::after { content: ""; position: absolute; inset: auto; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); border: 2.5px solid #fff; animation: busyping 1.2s infinite; transform: none; }
+@keyframes busyping { 0% { box-shadow: 0 0 0 0 rgba(255,159,28,.6); } 70% { box-shadow: 0 0 0 8px rgba(255,159,28,0); } 100% { box-shadow: 0 0 0 0 rgba(255,159,28,0); } }

@@ -348,3 +348,28 @@ a.sm { font-size: 13px; padding: 6px 12px; }
 /* busy indicator: small pulsing dot instead of a spinning ring */
 .avatar.busy::after { content: ""; position: absolute; inset: auto; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); border: 2.5px solid #fff; animation: busyping 1.2s infinite; transform: none; }
 @keyframes busyping { 0% { box-shadow: 0 0 0 0 rgba(255,159,28,.6); } 70% { box-shadow: 0 0 0 8px rgba(255,159,28,0); } 100% { box-shadow: 0 0 0 0 rgba(255,159,28,0); } }
+
+/* ---- smooth transitions ---- */
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root) { animation: .22s ease-in both vt-out; }
+::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both vt-in; }
+::view-transition-old(panel) { animation: .18s ease-in both vt-fade-out; }
+::view-transition-new(panel) { animation: .3s cubic-bezier(.2, .8, .2, 1) .05s both vt-rise; }
+::view-transition-image-pair(*) { isolation: auto; }
+::view-transition-old(*), ::view-transition-new(*) { mix-blend-mode: normal; height: 100%; overflow: clip; }
+@keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(12px); } }
+.enter .metric, .enter .section, .enter .side .box, .enter .feat, .enter .fcard { animation: card-in .35s cubic-bezier(.2,.8,.2,1) both; }
+.enter .metrics .metric:nth-child(2), .enter .cards .fcard:nth-child(2) { animation-delay: .04s; }
+.enter .metrics .metric:nth-child(3), .enter .cards .fcard:nth-child(3) { animation-delay: .08s; }
+.enter .metrics .metric:nth-child(4), .enter .cards .fcard:nth-child(4) { animation-delay: .12s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { *, ::view-transition-group(*) { animation: none !important; } }
+::view-transition-old(*) { animation: .14s ease-out both vt-fade-out; }
+::view-transition-new(*) { animation: .28s cubic-bezier(.2,.8,.2,1) .06s both vt-fade-in; }
+@keyframes vt-fade-in { from { opacity: 0; } }
+::view-transition-old(root) { animation: .2s ease-in both vt-out; }
+::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both vt-in; }
+::view-transition-new(panel) { animation: .3s cubic-bezier(.2, .8, .2, 1) .05s both vt-rise; }

@@ -56,7 +56,7 @@ function renderTimebar() {
   document.querySelectorAll("#timebar .seg button").forEach((b) => (b.onclick = () => setView(b.dataset.v)));
   $("#play").onclick = async () => { await api("/api/replay", { method: "POST", body: "{}" }); toast("<b>Replaying the storm</b> · the agent re-checks everyone at each moment, using only what was published by then", 6000); setView(presets[0]?.asOf || "live"); };
 }
-function setView(v) { view = v; if (v !== "live" && (tab === "ask" || tab === "prep")) tab = "overview"; renderAll(true); }
+function setView(v) { go(() => { view = v; if (v !== "live" && (tab === "ask" || tab === "prep")) tab = "overview"; renderAll(true); }, { top: false }); }
 
 // ---- stream ----
 function connect() {
@@ -86,17 +86,26 @@ function renderAll(force) {
   if (!members.length) return;
   if (screen === "home") renderHome(force); else renderPerson(force);
 }
+// Smooth navigation: View Transitions API morphs shared elements (avatar, headline, card).
+function go(fn, { top = true } = {}) {
+  const run = () => {
+    document.body.classList.add("enter"); clearTimeout(go.t); go.t = setTimeout(() => document.body.classList.remove("enter"), 700);
+    fn(); if (top) window.scrollTo(0, 0);
+  };
+  if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(run);
+  else { run(); document.querySelector(screen === "home" ? "#home" : "#person")?.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }); }
+}
 function clearMaps() { maps.forEach((m) => m.remove()); maps = []; clearInterval(radarTimer); }
 
 // ---- onboarding / add ----
 const digits = (p) => { let d = String(p || "").replace(/\D/g, ""); if (d.length === 10) d = "1" + d; return d; };
 async function addMember(name, address, lang, phone) {
   const m = await api("/api/members", { method: "POST", body: JSON.stringify({ name, address, lang, phone }) });
-  selected = m.id; screen = "person"; view = "live"; tab = "overview"; renderAll(true);
+  go(() => { selected = m.id; screen = "person"; view = "live"; tab = "overview"; renderAll(true); });
 }
 $("#hero-form").onsubmit = async (e) => { e.preventDefault(); try { await addMember($("#h-name").value.trim(), $("#h-addr").value.trim(), $("#h-lang").value, $("#h-phone").value.trim()); } catch (err) { toast(esc(err.message)); } };
 document.querySelectorAll(".examples a").forEach((a) => (a.onclick = () => { $("#h-addr").value = a.dataset.a; if (!$("#h-name").value) $("#h-name").value = "Mom"; }));
-$("#home-link").onclick = (e) => { e.preventDefault(); screen = "home"; renderAll(true); };
+$("#home-link").onclick = (e) => { e.preventDefault(); goHome(); };
 $("#notify").onclick = async () => { if (!("Notification" in window)) return toast("This browser doesn't support notifications"); const p = await Notification.requestPermission(); toast(p === "granted" ? "<b>Alerts on.</b> You'll be notified when something changes." : "Notifications blocked"); };
 function notify(t, b) { toast(`<b>${esc(t)}</b> ${esc(b)}`, 8000); try { if (Notification.permission === "granted") new Notification(t, { body: b }); } catch {} }
 
@@ -147,7 +156,7 @@ async function runFeature(f) {
   }
   if (f.id === "check") api(`/api/members/${m.id}/check`, { method: "POST" });
   if ((f.id === "prep" || f.id === "ask") && view !== "live") view = "live";
-  selected = m.id; screen = "person"; tab = f.tab || "overview"; window.scrollTo(0, 0); renderAll(true);
+  go(() => { selected = m.id; screen = "person"; tab = f.tab || "overview"; renderAll(true); });
 }
 
 function confirmRemove(m, btn) {
@@ -167,14 +176,14 @@ function renderHome(force) {
   $("#greet-p").textContent = need.length ? `${need.map((m) => m.name).join(" and ")} could use a check-in.` : members.some(busy) ? "Checking on your family…" : "Here's how your family is doing.";
   $("#cards").innerHTML = members.map((m) => {
     const c = cardFor(m), st = c?.overall || "unknown";
-    return `<div class="fcard st-${st}" data-id="${m.id}">
+    return `<div class="fcard st-${st}" data-id="${m.id}" style="view-transition-name:card-${m.id}">
       <div class="glowbar" style="background:linear-gradient(90deg, ${C[st]}, ${C[st]}55)"></div>
-      <div class="top"><div class="avatar ring ${busy(m) ? "busy" : ""}" style="--c:${C[st]};background:${avColor(m)}">${esc(initial(m))}</div>
+      <div class="top"><div class="avatar ring ${busy(m) ? "busy" : ""}" style="--c:${C[st]};background:${avColor(m)};view-transition-name:av-${m.id}">${esc(initial(m))}</div>
         <div class="who"><b>${esc(m.name)}</b><small>📍 ${esc(m.address)}</small></div>
         <button class="menu-btn" data-menu="${m.id}" title="More">⋯</button>
         <div class="menu hidden" id="menu-${m.id}"><button data-act="open">Open</button><button data-act="msg">Message in ${esc(m.lang || "English")}</button><button data-act="contact">Edit contact info</button><button data-act="check">Re-check now</button><button data-act="rm">Remove</button></div></div>
       <div class="state" style="color:${C[st]}"><span class="sdot" style="background:${C[st]}"></span> ${c ? STATE[st] : busy(m) ? "Checking…" : view === "live" ? "Not checked yet" : "Not replayed yet"}</div>
-      <div class="hl">${esc(c?.headline || (busy(m) ? "The agent is looking at live sources…" : ""))}</div>
+      <div class="hl" style="view-transition-name:hl-${m.id}">${esc(c?.headline || (busy(m) ? "The agent is looking at live sources…" : ""))}</div>
       <div class="chips">${chipsFor(c)}</div>
       <div class="foot"><span>${view === "live" ? "Updated " + ago(m.last_checked) : "As of " + fmtAsOf(view)}</span><span class="foot-btns">${m.phone ? `<a class="soft sm callbtn" href="tel:${esc(m.phone)}" title="Call ${esc(m.phone)}">📞 Call</a>` : ""}${c ? `<button class="soft sm" data-msg="${m.id}">✉️ Message</button>` : ""}</span></div>
     </div>`;
@@ -196,7 +205,7 @@ function renderHome(force) {
     if (e.target.closest(".callbtn")) return;
     if (act === "contact") { $("#menu-" + id)?.classList.add("hidden"); return openContact(m); }
     if (act === "check") { $("#menu-" + id)?.classList.add("hidden"); api(`/api/members/${id}/check`, { method: "POST" }); return toast(`Re-checking ${esc(m.name)}…`); }
-    selected = id; screen = "person"; tab = "overview"; window.scrollTo(0, 0); renderAll(true);
+    go(() => { selected = id; screen = "person"; tab = "overview"; renderAll(true); });
   }));
   $("#add-cta").onclick = () => { $("#add").classList.remove("hidden"); $("#add-cta").classList.add("hidden"); $("#f-name").focus(); };
   $("#add").onsubmit = async (e) => { e.preventDefault(); try { await addMember($("#f-name").value.trim(), $("#f-addr").value.trim(), $("#f-lang").value, $("#f-phone").value.trim()); } catch (err) { toast(esc(err.message)); } };
@@ -241,11 +250,11 @@ function renderPerson(force) {
     ...(view === "live" ? [["prep", "🌦 Next 24 hours", "forecast → checklist"], ["ask", "💬 Ask anything", "answered with sources"]] : [])];
   P.innerHTML = `${back}
     ${view !== "live" ? `<div><span class="replay-tag">⏪ Replay · as it would have looked on ${esc(fmtAsOf(view))}</span></div>` : ""}
-    <div class="p-hero" style="background:${TINT[st]};--sc:${C[st]}">
-      <div class="avatar ${st === "action" ? "pulse" : ""} ${busy(m) ? "busy" : ""}" style="background:${C[st]}">${esc(initial(m))}</div>
+    <div class="p-hero" style="background:${TINT[st]};--sc:${C[st]};view-transition-name:card-${m.id}">
+      <div class="avatar ${st === "action" ? "pulse" : ""} ${busy(m) ? "busy" : ""}" style="background:${C[st]};view-transition-name:av-${m.id}">${esc(initial(m))}</div>
       <div style="flex:1;min-width:0">
         <div class="state" style="color:${C[st]}">${STATE[st]}</div>
-        <h2>${esc(c.headline)}</h2>
+        <h2 style="view-transition-name:hl-${m.id}">${esc(c.headline)}</h2>
         ${c.subline ? `<div class="sub">${esc(c.subline)}</div>` : ""}
         <div class="meta"><span>${esc(m.name)} · ${esc(m.address)} · ${view === "live" ? "updated " + esc(ago(m.last_checked)) : "as of " + esc(fmtAsOf(view))}</span>
           <span class="badge" title="Every sentence carries a verbatim quote that was matched against what Tavily returned">✓ ${ok}/${g.claims || 0} sentences verified</span>
@@ -254,8 +263,8 @@ function renderPerson(force) {
       </div></div>
     ${c.changes?.length ? `<div class="changes">🔔 <b>What changed:</b> ${esc(c.changes.join(" · "))}</div>` : ""}
     <div class="metrics">${["power", "roads", "weather", "help"].map(metric).join("")}</div>
-    <div class="ftabs">${tabs.map(([k, l, d]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
-    <div class="panel" id="panel"></div>
+    <div class="ftabs" style="view-transition-name:ftabs">${tabs.map(([k, l, d]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}"><b>${l}</b><small>${d}</small></button>`).join("")}</div>
+    <div class="panel" id="panel" style="view-transition-name:panel"></div>
     <div class="actionbar">
       <button class="blue" id="b-msg">✉️ Text ${esc(m.name)}${m.lang && m.lang !== "English" ? ` in ${esc(m.lang)}` : ""}</button>
       ${view === "live" ? `<button class="soft" id="b-ask">💬 Ask</button>` : ""}
@@ -267,7 +276,7 @@ function renderPerson(force) {
   $("#b-msg").onclick = () => openMessage(m);
   $("#b-check")?.addEventListener("click", () => api(`/api/members/${m.id}/check`, { method: "POST" }));
   $("#b-rep2")?.addEventListener("click", () => api("/api/replay", { method: "POST", body: JSON.stringify({ as_of: view }) }));
-  P.querySelectorAll(".ftabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; renderPerson(true); }));
+  P.querySelectorAll(".ftabs button").forEach((b) => (b.onclick = () => go(() => { tab = b.dataset.tab; renderPerson(true); }, { top: false })));
   P.querySelectorAll(".metric").forEach((b) => (b.onclick = () => { tab = "overview"; focusSec = b.dataset.sec; renderPerson(true); }));
   const panel = $("#panel");
   if (tab === "overview") renderOverview(panel, m, c);
@@ -277,7 +286,7 @@ function renderPerson(force) {
   else renderAsk(panel, m);
   if (keepId && document.getElementById(keepId) && keepVal != null) { const el = document.getElementById(keepId); el.value = keepVal; el.focus(); }
 }
-function goHome() { screen = "home"; renderAll(true); }
+function goHome() { go(() => { screen = "home"; renderAll(true); }); }
 
 function renderOverview(P, m, c) {
   const sec = (k) => {

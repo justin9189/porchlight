@@ -74,6 +74,10 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, m);
     }
     let m;
+    if ((m = p.match(/^\/api\/members\/([\w-]+)$/)) && req.method === "PATCH") {
+      const body = await readBody(req);
+      try { return json(res, 200, monitor.update(m[1], body)); } catch (e) { return json(res, 404, { error: e.message }); }
+    }
     if ((m = p.match(/^\/api\/members\/([\w-]+)$/)) && req.method === "DELETE") {
       monitor.remove(m[1]);
       return json(res, 200, { ok: true });
@@ -87,6 +91,17 @@ const server = http.createServer(async (req, res) => {
       if (!body.question?.trim()) return json(res, 400, { error: "question required" });
       monitor.ask(m[1], body.question.trim().slice(0, 300)).catch(console.error);
       return json(res, 200, { ok: true });
+    }
+    if ((m = p.match(/^\/api\/members\/([\w-]+)\/message$/)) && req.method === "POST") {
+      const body = await readBody(req);
+      const mem = monitor.get(m[1]);
+      if (!mem) return json(res, 404, { error: "not found" });
+      const card = body.as_of && body.as_of !== "live" ? mem.snapshots?.[body.as_of]?.card : mem.card;
+      if (!card) return json(res, 400, { error: "No status card yet" });
+      try {
+        const msg = await require("./lib/message").makeMessage(mem, card);
+        return json(res, 200, msg);
+      } catch (e) { return json(res, 500, { error: e.message }); }
     }
     if ((m = p.match(/^\/api\/members\/([\w-]+)\/prep$/)) && req.method === "POST") {
       monitor.prep(m[1]).catch(console.error);

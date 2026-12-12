@@ -15,10 +15,16 @@ When an atmospheric river knocks out power for 84,000 homes in Western Washingto
 | **Monitor** | Follows the Tavily monitor pattern. The baseline is the agent's own searches, the URLs it saw, and the NWS alert IDs. Each tick re-runs those searches with `max_age_hours` (no LLM cost). Claude only runs again when a new URL published after the baseline shows up, or when an NWS alert starts or ends. It then writes "what changed" and sends a browser notification. |
 | **List + Region map** | Shelters and located incidents (outages, closures, downed trees, flooding) are deduplicated, geocoded, and shown on one map for the whole family, each with its quote. |
 | **Ask Porchlight** | Free-form questions such as "Is it safe for Mom to drive to Bellevue tonight?". The agent researches and returns a Yes / No / Caution verdict with quote-verified sentences. If the sources can't answer, it says "unknown" and does not guess. |
+| **Live rain radar** | NOAA NEXRAD reflectivity (Iowa Environmental Mesonet) animated over the map. In Storm Replay it uses the historical WMS, so you can watch the radar as it looked at that moment. |
+| **Storm timeline** | A chart of customers without power and the concern level at each replay moment. Each point is a full agent run that uses only what was published by then. |
+| **Text them in their language** | Claude turns the status card into a warm, short check-in text in the family member's language (Vietnamese, Spanish, Chinese, …) with an English gloss, ready for WhatsApp or SMS. |
+| **Contact info** | Save a phone number or email for each person for one-tap call, text and WhatsApp. It's stored locally only. |
 | **Prep 24h** | Pulls the official NWS forecast and hourly peaks for the address. Claude turns them into a timeline and a checklist, and every item quotes the forecast text. |
 | **Honest unknowns** | "No info" is never shown as "OK". Region-wide news is never treated as proof about a specific street. Phone numbers come only from a fixed list. |
 
 **Tavily used:** Search (with date windows and `max_age_hours`), Extract, Monitor pattern, List pattern.
+
+**Robustness:** the app works on models that reject forced `tool_choice` (it falls back to auto with an explicit instruction), and it has an offline replay mode for demos without network.
 
 ## Run
 

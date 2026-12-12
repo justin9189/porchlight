@@ -6,63 +6,84 @@
 <title>Porchlight</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='14' r='9' fill='%23f2b544'/><rect x='12' y='24' width='8' height='5' rx='1' fill='%23503a22'/></svg>" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
 <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
 <header>
-  <div class="brand"><span class="lamp"></span><b>Porchlight</b></div>
+  <a class="brand" href="#" id="home-link"><span class="lamp"></span>Porchlight</a>
   <div id="timebar"></div>
   <div class="hdr-right">
     <span id="mode" class="chip"></span>
-    <button class="hbtn" id="tick" title="Re-run every saved search now; Claude only runs if something is new">Run monitor</button>
-    <button class="hbtn" id="notify">Enable alerts</button>
+    <button class="hbtn" id="help-btn">✦ What can it do?</button>
+    <button class="icon-btn" id="notify" title="Get a notification when something changes">🔔</button>
   </div>
 </header>
 <div id="banner" class="banner hidden"></div>
 
-<!-- First run: one question, nothing else -->
-<section id="hero" class="hidden">
-  <div class="hero-in">
-    <div class="lamp big"></div>
-    <h1>Who are you worried about?</h1>
-    <p class="lead">Tell us where they live. An AI agent checks live news, utilities and the National Weather Service for that exact address, backs every sentence with a quote from the source, and keeps watching.</p>
-    <form id="hero-form" class="hero-form">
-      <input id="h-name" placeholder="Their name, e.g. Mom" />
-      <input id="h-addr" placeholder="Address or neighborhood, e.g. Ballard, Seattle" required />
-      <select id="h-lang"></select>
-      <button>Check on them</button>
-    </form>
-    <div class="examples">Try <a data-a="Ballard, Seattle WA">Ballard, Seattle</a> · <a data-a="Renton, WA">Renton</a> · <a data-a="Sequim, WA">Sequim</a></div>
-    <div class="how">
-      <div><b>1 · Check</b>Live outages, road closures, weather alerts and shelters near the address.</div>
-      <div><b>2 · Verify</b>Every sentence carries a verbatim quote that we match against the source.</div>
-      <div><b>3 · Watch</b>Re-checks on a schedule and alerts you only when something changes.</div>
+<div id="scroll">
+  <!-- First run -->
+  <section id="hero" class="hidden">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="eyebrow"><span class="live-dot"></span> Storm check for the people you love · Seattle area</div>
+        <h1>Is Mom okay<br>in the storm?</h1>
+        <p class="lead">Enter where they live. An AI agent checks the power company, road closures and the National Weather Service for that address, gives you a clear status in about 30 seconds, and shows <b>the receipt for every sentence</b>.</p>
+        <form id="hero-form" class="hero-form">
+          <input id="h-name" placeholder="Who? e.g. Mom" />
+          <input id="h-addr" placeholder="Where they live, e.g. Sammamish, WA" required />
+          <input id="h-phone" type="tel" placeholder="Their phone (optional), e.g. 206-555-0142" />
+          <label class="lang-l">Text them in <select id="h-lang"></select></label>
+          <button>Check on them →</button>
+        </form>
+        <div class="examples">Try <a data-a="Sammamish, WA">Sammamish</a> · <a data-a="Ballard, Seattle WA">Ballard</a> · <a data-a="Sequim, WA">Sequim</a></div>
+        <div class="powered">Built with <b>Claude</b> + <b>Tavily</b> · checks PSE, Seattle City Light, WSDOT, NWS & local news</div>
+      </div>
+      <div class="hero-right">
+        <div class="demo-label">Example result · Thursday Dec 10, peak of the windstorm</div>
+        <div class="demo-card">
+          <div class="dc-top"><div class="avatar" style="background:#e0503f">G</div><div><b>Grandma</b><small>Sammamish, WA</small></div><span class="pillx red">CHECK ON HER NOW</span></div>
+          <div class="dc-h">86,000 without power near her. Her street is unconfirmed.</div>
+          <div class="dc-chips"><span>⚡ 86k out nearby</span><span>🚧 228th Ave SE closed</span><span>🌬 Wind Advisory</span><span>✚ Shelter open 7pm</span></div>
+          <div class="receipt"><div class="r-h">RECEIPT · KOMO News · Dec 10, 11:30 AM <span class="ok">✓ exact quote</span></div>
+            “Puget Sound Energy was reporting 310 outages and 86,321 customers without power due to the storm.”</div>
+          <div class="dc-actions"><span>✉️ Text Grandma in Vietnamese</span><span>💬 “Is it safe to drive to Bellevue?”</span></div>
+        </div>
+        <div class="steps">
+          <div><span>1</span><b>Check</b>Live news, utilities, roads & NWS alerts for the address</div>
+          <div><span>2</span><b>Verify</b>Every sentence carries a quote matched to its source</div>
+          <div><span>3</span><b>Watch</b>Re-checks on its own, pings you only when things change</div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- Main app -->
-<section id="app" class="hidden">
-  <nav id="rail">
-    <div id="members"></div>
-    <button id="add-open" class="add-btn">+ Add someone</button>
-    <form id="add" class="hidden">
-      <input id="f-name" placeholder="Name, e.g. Grandpa" />
-      <input id="f-addr" placeholder="Address or neighborhood" required />
-      <select id="f-lang"></select>
-      <div class="add-row"><button>Add &amp; check</button><button type="button" class="ghost" id="add-cancel">Cancel</button></div>
-    </form>
-  </nav>
-  <main id="main"></main>
-</section>
+  <!-- Home: everyone at a glance -->
+  <section id="home" class="hidden">
+    <div class="dusk"><div class="wrap greet"><div class="eyebrow" id="greet-e"></div><h1 id="greet-h"></h1><p id="greet-p"></p></div></div>
+    <div class="wrap home-body">
+      <div class="h5 sect-t">Your people</div>
+      <div id="cards" class="cards"></div>
+      <div class="h5 sect-t">What Porchlight can do <span class="sect-sub">click any of these</span></div>
+      <div id="features" class="features"></div>
+      <div id="homemapwrap"></div>
+    </div>
+  </section>
 
-<!-- Agent activity: small pill, opens a drawer -->
-<button id="agent-pill" class="hidden"><span class="spin"></span><span id="pill-text">Agent log</span></button>
+  <!-- One person -->
+  <section id="person" class="hidden"><div class="wrap" id="person-in"></div></section>
+</div>
+
+<!-- Message sheet -->
+<div id="sheet-bg" class="hidden"><div id="sheet"></div></div>
+
+<button id="agent-pill" class="hidden"><span class="spin"></span><span id="pill-text">How it works</span></button>
 <aside id="drawer" class="hidden">
-  <div class="dr-head"><b>Agent trace</b><span class="dr-sub">every search, page read and check, live</span><button id="dr-close" class="ghost">✕</button></div>
+  <div class="dr-head"><div><b>What the agent did</b><span class="dr-sub">Every search, page read and check, live</span></div><button id="dr-close" class="icon-btn">✕</button></div>
   <ol id="trace"></ol>
 </aside>
-
+<div id="pop" class="hidden"></div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/app.js"></script>
